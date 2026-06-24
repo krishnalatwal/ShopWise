@@ -1,5 +1,6 @@
 package org.codewithkrishna.shopwise.service;
 
+import com.google.gson.Gson;
 import org.codewithkrishna.shopwise.dto.SearchHistoryDto;
 import org.codewithkrishna.shopwise.dto.SearchResponse;
 import org.codewithkrishna.shopwise.entity.SearchHistory;
@@ -10,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.codewithkrishna.shopwise.entity.SearchCache;
+import org.codewithkrishna.shopwise.repository.SearchCacheRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,22 +21,77 @@ import java.util.stream.Collectors;
 @Service
 public class SearchService {
 
+    private final SearchCacheRepository cacheRepository;
+    private final Gson gson = new Gson();
+
     private static final Logger log = LoggerFactory.getLogger(SearchService.class);
 
     private final SearchHistoryRepository repository;
     private final GroqService groqService;
 
-    public SearchService(SearchHistoryRepository repository, GroqService groqService) {
+    public SearchService(
+            SearchCacheRepository cacheRepository,
+            SearchHistoryRepository repository,
+            GroqService groqService
+    ) {
+        this.cacheRepository = cacheRepository;
         this.repository = repository;
         this.groqService = groqService;
     }
 
     @Transactional
     public SearchResponse search(String query) {
+
+        query = query
+                .trim()
+                .toLowerCase()
+                .replaceAll("\\s+", " ");
+
         log.info("Incoming query: {}", query);
 
         // Fetch AI recommendations from Groq
-        SearchResponse response = groqService.getRecommendations(query);
+        SearchCache cache =
+                cacheRepository.findById(query)
+                        .orElse(null);
+
+        if (cache != null && cache.getCachedAt().isAfter(LocalDateTime.now().minusDays(7))){
+
+            log.info(
+                    "Cache hit for query: {}",
+                    query
+            );
+
+            return gson.fromJson(
+                    cache.getResponseJson(),
+                    SearchResponse.class
+            );
+        }
+
+        log.info(
+                "Cache miss for query: {}",
+                query
+        );
+
+        SearchResponse response =
+                groqService.getRecommendations(query);
+        String responseJson =
+                gson.toJson(response);
+
+        SearchCache searchCache =
+                new SearchCache();
+
+        searchCache.setQuery(query);
+        searchCache.setResponseJson(responseJson);
+        searchCache.setCachedAt(
+                LocalDateTime.now()
+        );
+
+        cacheRepository.save(searchCache);
+
+        log.info(
+                "Cached response for query: {}",
+                query
+        );
 
         // Save history to the database after successful recommendation fetch
         SearchHistory history = new SearchHistory();

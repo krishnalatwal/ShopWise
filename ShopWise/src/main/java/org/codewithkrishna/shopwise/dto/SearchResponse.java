@@ -2,6 +2,7 @@ package org.codewithkrishna.shopwise.dto;
 
 import java.util.List;
 
+
 public class SearchResponse {
 
     private List<ProductRecommendation> products;
