@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.shopwise_android.ui.adapter.ProductAdapter
+import com.example.shopwise_android.ui.detials.ProductDetailsBottomSheet
 import com.example.shopwise_android.ui.history.HistoryActivity
 import com.example.shopwise_android.viewmodel.SearchViewModel
 import com.google.android.material.chip.Chip
@@ -61,7 +62,19 @@ class MainActivity : AppCompatActivity() {
 
         val btnSearch = findViewById<Button>(R.id.btnSearch)
 
-        adapter = ProductAdapter(emptyList())
+        adapter = ProductAdapter(
+            emptyList()
+        ) { product ->
+
+            val sheet =
+                ProductDetailsBottomSheet
+                    .newInstance(product)
+
+            sheet.show(
+                supportFragmentManager,
+                "PRODUCT_DETAILS"
+            )
+        }
 
         val recyclerView =
             findViewById<RecyclerView>(R.id.rvProducts)
@@ -79,7 +92,8 @@ class MainActivity : AppCompatActivity() {
                     "Amazon",
                     listOf("Good quality"),
                     listOf("Limited stock"),
-                    "4.5"
+                    "4.5",
+                    "This is a test product"
                 )
             )
         )

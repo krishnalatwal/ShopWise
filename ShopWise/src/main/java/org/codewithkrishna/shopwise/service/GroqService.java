@@ -101,6 +101,7 @@ public class GroqService {
                       "name": "Exact Product Name",
                       "price": "Approximate Price with currency symbol (e.g. ₹69990 or ₹10000)",
                       "store": "Name of the prominent store selling it (e.g., Amazon, Flipkart, etc.)",
+                      "description": "2-3 sentence explanation of the product and who it is best for",
                       "pros": ["Pro point 1", "Pro point 2"],
                       "cons": ["Con point 1", "Con point 2"],
                       "rating": "Product rating on a scale of 5.0 (e.g. 4.3)"

@@ -9,7 +9,8 @@ import com.example.shopwise_android.R
 import com.example.shopwise_android.model.ProductRecommendation
 
 class ProductAdapter(
-    private var products: List<ProductRecommendation>
+    private var products: List<ProductRecommendation>,
+    private var onProductClick: (ProductRecommendation) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
 
     inner class ProductViewHolder(view: View)
@@ -60,6 +61,12 @@ class ProductAdapter(
         holder.tvPrice.text = product.price
         holder.tvStore.text = product.store
         holder.tvRating.text = "⭐ ${product.rating}"
+
+        holder.itemView.setOnClickListener {
+
+            onProductClick(product)
+
+        }
 //        holder.tvPros.text =
 //            "✓ " + product.pros.joinToString("\n✓ ")
 //
