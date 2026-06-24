@@ -2,6 +2,7 @@ package com.example.shopwise_android.ui.detials
 
 import android.content.Intent
 import android.os.Bundle
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -121,6 +122,47 @@ class ProductDetailsBottomSheet :
                     "Share Product"
                 )
             )
+        }
+
+        val btnOpenProduct =
+            view.findViewById<Button>(
+                R.id.btnOpenProduct
+            )
+
+        btnOpenProduct.setOnClickListener {
+
+            val query =
+                product.name.replace(
+                    " ",
+                    "+"
+                )
+
+            val url =
+                when {
+
+                    product.store.contains(
+                        "amazon",
+                        true
+                    ) ->
+                        "https://www.amazon.in/s?k=$query"
+
+                    product.store.contains(
+                        "flipkart",
+                        true
+                    ) ->
+                        "https://www.flipkart.com/search?q=$query"
+
+                    else ->
+                        "https://www.google.com/search?q=$query"
+                }
+
+            val intent =
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(url)
+                )
+
+            startActivity(intent)
         }
     }
 }
