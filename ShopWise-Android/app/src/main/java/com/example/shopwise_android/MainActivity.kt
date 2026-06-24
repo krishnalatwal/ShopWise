@@ -3,7 +3,7 @@ package com.example.shopwise_android
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -20,16 +20,44 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: SearchViewModel by viewModels()
 
+    private val historyLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+
+            if(result.resultCode == RESULT_OK){
+
+                val query =
+                    result.data?.getStringExtra(
+                        "search_query"
+                    )
+
+                query?.let {
+
+                    etSearch.setText(it)
+
+                    viewModel.search(it)
+
+                }
+            }
+        }
+
     private lateinit var adapter: ProductAdapter
+    private lateinit var etSearch: TextInputEditText
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+//        enableEdgeToEdge()
+        android.util.Log.d("SHOPWISE", "Before setContentView")
 
         setContentView(R.layout.activity_main)
 
-        val etSearch = findViewById<TextInputEditText>(R.id.etSearch)
+        android.util.Log.d("SHOPWISE", "After setContentView")
+
+        etSearch =
+            findViewById(R.id.etSearch)
 
         val btnSearch = findViewById<Button>(R.id.btnSearch)
 
@@ -55,6 +83,8 @@ class MainActivity : AppCompatActivity() {
                 )
             )
         )
+
+
 
 
         lifecycleScope.launch {
@@ -123,7 +153,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnHistory)
             .setOnClickListener {
 
-                startActivity(
+                historyLauncher.launch(
                     Intent(
                         this,
                         HistoryActivity::class.java
